@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Unavailable - Polish Lotto Analyzer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 50px;
+            max-width: 600px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 2em;
+        }
+
+        .message {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .info-box {
+            background: #f8f9ff;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .info-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: #666;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .info-box ul {
+            margin-left: 20px;
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .info-box li {
+            margin: 8px 0;
+        }
+
+        .button {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 10px 5px;
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .last-update {
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">⚠️</div>
+        <h1>Data Currently Unavailable</h1>
+        
+        <p class="message">
+            Unable to fetch lottery results from www.mbnet.com.pl at this moment.
+        </p>
+
+        <div class="info-box">
+            <h3>Why is this happening?</h3>
+            <ul>
+                <li><strong>Website blocking:</strong> The website may have anti-bot protection enabled</li>
+                <li><strong>Network issues:</strong> Temporary connection problems</li>
+                <li><strong>Maintenance:</strong> The website might be under maintenance</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h3>What you can do:</h3>
+            <ul>
+                <li>Try refreshing the page in a few moments</li>
+                <li>Visit <a href="http://www.mbnet.com.pl/dl.txt" target="_blank" style="color: #667eea; text-decoration: underline;">mbnet.com.pl directly</a> to check results</li>
+                <li>Check your internet connection</li>
+            </ul>
+        </div>
+
+        <button class="button" onclick="location.reload()">🔄 Try Again</button>
+        <a href="http://www.mbnet.com.pl/dl.txt" class="button" target="_blank">🌐 View Data Source</a>
+
+        <div class="last-update">
+            Last check: {{ last_update }}
+        </div>
+    </div>
+</body>
+</html>
