@@ -15,19 +15,22 @@ analyzer = LottoAnalyzer()
 def index():
     """Main page showing results and predictions"""
     try:
-        # Fetch recent results
-        results = fetcher.fetch_results(limit=20)
+        # Fetch full history for analysis
+        all_results = fetcher.fetch_results(limit=5000)
         
-        if not results:
+        if not all_results:
             # No data available
             return render_template('no_data.html', last_update=datetime.now().strftime('%Y-%m-%d %H:%M:%S')), 503
         
-        # Analyze and get predictions
-        summary = analyzer.get_analysis_summary(results)
+        # Analyze using full history
+        summary = analyzer.get_analysis_summary(all_results)
+        
+        # But show only the last 20 results in the UI
+        recent_results = all_results[:20]
         
         # Prepare data for template
         page_data = {
-            'results': results,
+            'results': recent_results,
             'summary': summary,
             'last_update': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         }
@@ -41,12 +44,16 @@ def index():
 def refresh_data():
     """API endpoint to refresh data"""
     try:
-        results = fetcher.fetch_results(limit=20)
-        summary = analyzer.get_analysis_summary(results)
+        # Fetch full history for analysis
+        all_results = fetcher.fetch_results(limit=5000)
+        summary = analyzer.get_analysis_summary(all_results)
+        
+        # Return only the last 20 results
+        recent_results = all_results[:20]
         
         return jsonify({
             'success': True,
-            'results': results,
+            'results': recent_results,
             'summary': summary,
             'last_update': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
         })
@@ -61,7 +68,8 @@ def refresh_data():
 def get_analysis():
     """API endpoint for detailed analysis"""
     try:
-        results = fetcher.fetch_results(limit=30)
+        # Use full history for comprehensive analysis
+        results = fetcher.fetch_results(limit=5000)
         
         if not results:
             return jsonify({'error': 'No results found'}), 404
