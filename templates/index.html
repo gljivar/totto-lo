@@ -279,8 +279,8 @@
                     <h2>🎯 Predicted Numbers</h2>
                     <p style="color: #999; margin-bottom: 15px;">Based on frequency analysis of {{ data.summary.total_draws_analyzed }} recent draws</p>
                     <div class="predicted-numbers">
-                        {% for num in data.summary.proposed_numbers %}
-                        <div class="number-ball">{{ num }}</div>
+                        {% for item in data.summary.proposed_numbers %}
+                        <div class="number-ball" title="{{ item.explanation }}">{{ item.number }}</div>
                         {% endfor %}
                     </div>
                     <div style="background: #fff3cd; padding: 15px; border-radius: 10px; color: #856404;">
@@ -303,14 +303,14 @@
                     </div>
                     <h3 style="color: #667eea; font-size: 1.2em; margin-top: 20px; margin-bottom: 10px;">Most Common Numbers</h3>
                     <div class="frequency-item" style="margin-bottom: 15px;">
-                        {% for num in data.summary.most_frequent_numbers %}
-                        <span class="result-number">{{ num }}</span>
+                        {% for item in data.summary.most_frequent_numbers %}
+                        <span class="result-number" title="Appeared {{ item.count }} times">{{ item.number }}</span>
                         {% endfor %}
                     </div>
                     <h3 style="color: #667eea; font-size: 1.2em; margin-top: 20px; margin-bottom: 10px;">Least Common Numbers</h3>
                     <div class="frequency-item">
-                        {% for num in data.summary.least_frequent_numbers %}
-                        <span class="result-number">{{ num }}</span>
+                        {% for item in data.summary.least_frequent_numbers %}
+                        <span class="result-number" title="Appeared {{ item.count }} times">{{ item.number }}</span>
                         {% endfor %}
                     </div>
                 </div>

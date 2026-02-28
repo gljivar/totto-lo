@@ -37,9 +37,10 @@ class LottoAnalyzer:
         """
         Propose next numbers based on analysis.
         Uses multiple strategies and combines them.
+        Returns list of dicts with number and explanation.
         """
         if not results:
-            return list(range(1, count + 1))
+            return [{'number': n, 'explanation': 'Default number'} for n in range(1, count + 1)]
         
         stats = self.analyze_results(results)
         frequency = stats['frequency']
@@ -50,46 +51,82 @@ class LottoAnalyzer:
         
         # Strategy 1: Frequent numbers (hot numbers)
         sorted_by_freq = sorted(frequency.items(), key=lambda x: x[1], reverse=True)
-        hot_numbers = [num for num, _ in sorted_by_freq[:15]]
+        hot_numbers = [(num, freq) for num, freq in sorted_by_freq[:15]]
         
         # Strategy 2: Less frequent but appeared numbers (due for draw)
-        due_numbers = [num for num, _ in sorted_by_freq[-5:]]
+        due_numbers = [(num, freq) for num, freq in sorted_by_freq[-5:]]
         
         # Strategy 3: Numbers never appeared (cold numbers for variety)
         cold_numbers = not_appeared[:5] if not_appeared else []
         
-        # Combine predictions
-        candidates = []
+        # Combine predictions with explanations
+        proposed_with_reasons = []
         
         # Add top frequent numbers
-        candidates.extend(hot_numbers[:3])
+        for num, freq in hot_numbers[:3]:
+            proposed_with_reasons.append({
+                'number': num,
+                'explanation': f'Hot number - appeared {freq} times'
+            })
         
         # Add some due numbers
-        candidates.extend(due_numbers[:2])
+        for num, freq in due_numbers[:2]:
+            proposed_with_reasons.append({
+                'number': num,
+                'explanation': f'Due number - appeared {freq} times (overdue)'
+            })
         
         # Add cold numbers
-        candidates.extend(cold_numbers[:1])
+        for num in cold_numbers[:1]:
+            proposed_with_reasons.append({
+                'number': num,
+                'explanation': 'Cold number - never appeared (diversity)'
+            })
         
         # Remove duplicates and limit
-        proposed = list(dict.fromkeys(candidates))[:count]
+        seen = set()
+        proposed = []
+        for item in proposed_with_reasons:
+            if item['number'] not in seen:
+                proposed.append(item)
+                seen.add(item['number'])
+        
+        proposed = proposed[:count]
         
         # Fill remaining with random from middle numbers if needed
         if len(proposed) < count:
             middle_numbers = [n for n in range(1, self.max_number + 1) 
-                            if n not in proposed and n not in hot_numbers[:3]]
-            proposed.extend(middle_numbers[:count - len(proposed)])
+                            if n not in seen and n not in [num for num, _ in hot_numbers[:3]]]
+            for num in middle_numbers[:count - len(proposed)]:
+                freq = frequency.get(num, 0)
+                proposed.append({
+                    'number': num,
+                    'explanation': f'Balanced number - appeared {freq} times'
+                })
         
-        return sorted(proposed[:count])
+        # Sort by number
+        proposed = sorted(proposed[:count], key=lambda x: x['number'])
+        return proposed
     
     def get_analysis_summary(self, results):
         """Return a summary of analysis for display"""
         stats = self.analyze_results(results)
         proposed = self.propose_numbers(results)
         
+        # Include occurrence counts for common and least common numbers
+        most_common_with_counts = [
+            {'number': num, 'count': count} 
+            for num, count in stats['most_common'][:5]
+        ]
+        least_common_with_counts = [
+            {'number': num, 'count': count} 
+            for num, count in stats['least_common'][:5]
+        ]
+        
         summary = {
             'total_draws_analyzed': stats['total_draws'],
-            'most_frequent_numbers': [num for num, _ in stats['most_common'][:5]],
-            'least_frequent_numbers': [num for num, _ in stats['least_common'][:5]],
+            'most_frequent_numbers': most_common_with_counts,
+            'least_frequent_numbers': least_common_with_counts,
             'proposed_numbers': proposed,
             'frequency_data': stats['frequency'],
         }
