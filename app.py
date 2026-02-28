@@ -10,6 +10,14 @@ app = Flask(__name__)
 fetcher = LottoFetcher()
 analyzer = LottoAnalyzer()
 
+# Analysis start date
+ANALYSIS_START_DATE = '1995-01-01'
+
+
+def filter_results_by_date(results, start_date=ANALYSIS_START_DATE):
+    """Filter results to only include draws from start_date onwards"""
+    return [r for r in results if r['date'] >= start_date]
+
 
 @app.route('/')
 def index():
@@ -22,11 +30,14 @@ def index():
             # No data available
             return render_template('no_data.html', last_update=datetime.now().strftime('%Y-%m-%d %H:%M:%S')), 503
         
-        # Analyze using full history
-        summary = analyzer.get_analysis_summary(all_results)
+        # Filter results to start from 1995-01-01
+        filtered_results = filter_results_by_date(all_results)
         
-        # But show only the last 20 results in the UI
-        recent_results = all_results[:20]
+        # Analyze using filtered history
+        summary = analyzer.get_analysis_summary(filtered_results)
+        
+        # Show only the last 20 results in the UI
+        recent_results = filtered_results[:20]
         
         # Prepare data for template
         page_data = {
@@ -46,10 +57,13 @@ def refresh_data():
     try:
         # Fetch full history for analysis
         all_results = fetcher.fetch_results(limit=5000)
-        summary = analyzer.get_analysis_summary(all_results)
+        
+        # Filter results to start from 1995-01-01
+        filtered_results = filter_results_by_date(all_results)
+        summary = analyzer.get_analysis_summary(filtered_results)
         
         # Return only the last 20 results
-        recent_results = all_results[:20]
+        recent_results = filtered_results[:20]
         
         return jsonify({
             'success': True,
@@ -69,11 +83,13 @@ def get_analysis():
     """API endpoint for detailed analysis"""
     try:
         # Use full history for comprehensive analysis
-        results = fetcher.fetch_results(limit=5000)
+        all_results = fetcher.fetch_results(limit=5000)
         
-        if not results:
+        if not all_results:
             return jsonify({'error': 'No results found'}), 404
         
+        # Filter results to start from 1995-01-01
+        results = filter_results_by_date(all_results)
         stats = analyzer.analyze_results(results)
         
         # Convert frequency counter to sortable list
