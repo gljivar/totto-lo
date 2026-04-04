@@ -108,10 +108,43 @@ class LottoAnalyzer:
         proposed = sorted(proposed[:count], key=lambda x: x['number'])
         return proposed
     
+    def get_number_combinations(self, results):
+        """
+        For each number, find the 4 most common numbers that appear with it in the same draw.
+        Returns a dict: {number: [(co_number, count), ...]}
+        """
+        if not results:
+            return {}
+        
+        # Dictionary to store co-occurrences
+        co_occurrences = {}
+        
+        # Initialize for all numbers
+        for num in range(1, self.max_number + 1):
+            co_occurrences[num] = Counter()
+        
+        # Build co-occurrence counts
+        for result in results:
+            numbers = result['numbers']
+            for num in numbers:
+                # Count all other numbers in this draw
+                for other_num in numbers:
+                    if other_num != num:
+                        co_occurrences[num][other_num] += 1
+        
+        # Convert to sorted lists with top 4
+        result = {}
+        for num in range(1, self.max_number + 1):
+            top_4 = co_occurrences[num].most_common(4)
+            result[num] = top_4
+        
+        return result
+    
     def get_analysis_summary(self, results):
         """Return a summary of analysis for display"""
         stats = self.analyze_results(results)
         proposed = self.propose_numbers(results)
+        combinations = self.get_number_combinations(results)
         
         # Include occurrence counts for common and least common numbers
         most_common_with_counts = [
@@ -129,6 +162,7 @@ class LottoAnalyzer:
             'least_frequent_numbers': least_common_with_counts,
             'proposed_numbers': proposed,
             'frequency_data': stats['frequency'],
+            'number_combinations': combinations,
         }
         
         return summary
